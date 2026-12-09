@@ -73,7 +73,7 @@ else
   range="HEAD"
 fi
 repo="$(gh repo view --json nameWithOwner -q .nameWithOwner)"
-changelog="$(git log "$range" --no-merges --pretty=format:"- %s ([\`%h\`](https://github.com/$repo/commit/%H))")"
+changelog="$(git log "$range" --no-merges --invert-grep --grep='^chore: bump version' --pretty=format:"- %s ([\`%h\`](https://github.com/$repo/commit/%H))")"
 if [[ -z "$changelog" ]]; then
   changelog="No changes."
 fi
@@ -89,12 +89,19 @@ if [[ ! "$confirm" =~ ^[Yy]$ ]]; then
   exit 1
 fi
 
-sed -i '' -E "s/(\"version\": *\")[^\"]+(\")/\1$new_version\2/" frontend/swissfy/package.json
 changelog_file="backend/docs/changelogs/$tag.md"
+
+# The images embed the new version and changelog, so the bump is written
+# before building but only committed once both images are pushed. Until
+# then, a failure reverts it instead of leaving an orphaned bump commit.
+discard_bump() {
+  git checkout -- frontend/swissfy/package.json
+  rm -f "$changelog_file"
+}
+trap discard_bump EXIT
+
+sed -i '' -E "s/(\"version\": *\")[^\"]+(\")/\1$new_version\2/" frontend/swissfy/package.json
 printf -- "---\nbump: %s\ndate: %s\n---\n\n%s\n" "$bump" "$(date +%F)" "$changelog" >"$changelog_file"
-git add frontend/swissfy/package.json "$changelog_file"
-git commit -m "chore: bump version to $tag"
-git push origin master
 
 echo "==> Building and pushing backend image"
 docker buildx build --platform linux/amd64 \
@@ -109,6 +116,11 @@ docker buildx build --platform linux/amd64 \
   --build-context docs=./frontend/docs \
   -t "$PROXY_IMAGE:latest" -t "$PROXY_IMAGE:$tag" \
   --push ./docker/proxy
+
+git add frontend/swissfy/package.json "$changelog_file"
+git commit -m "chore: bump version to $tag"
+trap - EXIT
+git push origin master
 
 bump_upper="$(echo "$bump" | tr '[:lower:]' '[:upper:]')"
 
