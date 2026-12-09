@@ -30,6 +30,8 @@ RUN npm run build
 
 FROM caddy:2-alpine
 
+RUN apk upgrade --no-cache
+
 COPY --from=swissfy-build /app/dist /srv/swissfy
 COPY --from=docs-build /app/dist /srv/docs
 COPY Caddyfile /etc/caddy/Caddyfile
