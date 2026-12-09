@@ -4,7 +4,7 @@
       <RouterLink
         v-if="$route.name !== 'settings'"
         to="/"
-        class="shrink-0 font-display text-3xl font-bold tracking-tighter text-docs-title"
+        class="shrink-0 font-display text-3xl font-bold tracking-tighter text-app-title"
       >
         {{ title }}
       </RouterLink>

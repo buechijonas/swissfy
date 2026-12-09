@@ -1,4 +1,5 @@
 @theme {
+  --color-app-title: var(--color-base-content);
   --color-app-muted: #a8b3bf;
   --color-app-border: #e3e5e8;
 }

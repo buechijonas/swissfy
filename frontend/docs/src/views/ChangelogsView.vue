@@ -1,5 +1,6 @@
 <template>
   <DocsPage
+    :title="$t('navigation.changelog')"
     :breadcrumbs="[{ label: $t('navigation.changelog') }]"
     :loading="!changelogs"
     :error="action.error"
