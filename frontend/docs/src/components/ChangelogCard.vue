@@ -1,13 +1,13 @@
 <template>
-  <BaseCard inset tag="article" class="flex max-w-200 flex-col gap-4 rounded-box p-6">
+  <BaseCard inset tag="article" class="flex flex-col gap-4 rounded-box p-6">
     <header class="flex flex-wrap items-center gap-3">
-      <RouterLink :to="`/changelog/${changelog.version}`" class="text-xl font-light">
-        v{{ changelog.version }}
-      </RouterLink>
+      <h2 class="text-xl">
+        <RouterLink :to="`/changelog/${changelog.version}`">v{{ changelog.version }}</RouterLink>
+      </h2>
       <span class="badge badge-sm" :class="BUMP_BADGES[changelog.bump]">
         {{ BUMP_LABELS[changelog.bump] }}
       </span>
-      <time :datetime="changelog.date" class="ml-auto text-sm text-app-muted">
+      <time :datetime="changelog.date" class="ml-auto text-sm text-docs-slate">
         {{ formattedDate }}
       </time>
     </header>
