@@ -12,7 +12,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 COPY . .
 
-RUN python manage.py compilemessages --ignore .venv
+RUN DJANGO_DEBUG=true python manage.py compilemessages --ignore .venv
 
 EXPOSE 8000
 
