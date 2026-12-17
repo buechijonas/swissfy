@@ -49,7 +49,7 @@
         :username="username"
         :stage="requestStage"
         @change="changeRequest"
-        @fail="refresh"
+        @fail="refresh.run"
       />
       <ChatComposer v-else :blocked-reason="blockedReason" :deliver="deliver" />
     </template>
@@ -73,6 +73,7 @@ import ChatPartnerCard from '@/components/chats/ChatPartnerCard.vue'
 import ChatPinUnlock from '@/components/chats/ChatPinUnlock.vue'
 import ChatRequestActions from '@/components/chats/ChatRequestActions.vue'
 import ChatSafetyNumber from '@/components/chats/ChatSafetyNumber.vue'
+import { useCoalescedRun } from '@/composables/coalescedRun.js'
 import { t } from '@/i18n.js'
 import { documentVisibility } from '@/lib/browser.js'
 import {
@@ -121,6 +122,7 @@ export default {
       chatRequest: null,
       canRequest: true,
       refreshError: null,
+      refresh: useCoalescedRun(() => this.tryReceive()),
       ownMessages: 0,
     }
   },
@@ -163,15 +165,13 @@ export default {
   },
   watch: {
     'eventsStore.chat'() {
-      if (this.ready) this.refresh()
+      if (this.ready) this.refresh.run()
     },
     visible() {
-      if (this.ready && this.visible) this.refresh()
+      if (this.ready && this.visible) this.refresh.run()
     },
   },
   created() {
-    this.refreshing = null
-    this.refreshQueued = false
     this.load()
   },
   methods: {
@@ -204,7 +204,7 @@ export default {
         return this.fail(error.message)
       }
       this.messages = this.chatsStore.cachedMessages(this.username)
-      await this.refresh()
+      await this.refresh.run()
       this.phase = 'ready'
     },
     async loadConversationKeys() {
@@ -229,26 +229,13 @@ export default {
       await trustKeys(this.authStore.user.id, this.username, toRaw(this.conversationKeys))
       this.keysChanged = false
     },
-    refresh() {
-      if (this.refreshing) {
-        this.refreshQueued = true
-        return this.refreshing
-      }
-      this.refreshing = this.receiveUntilCurrent().finally(() => {
-        this.refreshing = null
-      })
-      return this.refreshing
-    },
-    async receiveUntilCurrent() {
-      this.refreshQueued = false
+    async tryReceive() {
       try {
         await this.receive()
         this.refreshError = null
       } catch {
         this.refreshError = t('chat.refreshFailed')
-        return
       }
-      if (this.refreshQueued) await this.receiveUntilCurrent()
     },
     async receive() {
       const read = this.visible
@@ -294,13 +281,13 @@ export default {
     },
     async deliver(text) {
       const data = await this.sendMessage(text).catch(async (error) => {
-        if (error.status === 403) await this.refresh()
+        if (error.status === 403) await this.refresh.run()
         if (error.status !== 409) throw error
         await this.loadConversationKeys()
         if (this.blockedReason) throw new ApiError(409, { detail: this.blockedReason })
         return this.sendMessage(text)
       })
-      await this.refresh()
+      await this.refresh.run()
       return data
     },
     changeRequest(request) {

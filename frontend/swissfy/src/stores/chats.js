@@ -1,14 +1,15 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import chatsApi from '@/api/chats.js'
+import { useCoalescedRun } from '@/composables/coalescedRun.js'
 
 export const useChatsStore = defineStore('chats', () => {
   const unread = ref([])
   const conversations = new Map()
 
-  async function sync() {
+  const { run: sync } = useCoalescedRun(async () => {
     unread.value = (await chatsApi.markDelivered()).unread
-  }
+  })
 
   function markRead(username) {
     unread.value = unread.value.filter((name) => name !== username)
