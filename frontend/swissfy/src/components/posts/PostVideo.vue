@@ -17,14 +17,15 @@
           : 'w-full'
       "
       :style="{ aspectRatio: detail ? post.aspect_ratio : post.list_aspect_ratio }"
-      :src="`${post.video}#t=0.001`"
+      :src="src"
+      :poster="post.thumbnail"
       :controls="controlsVisible"
       :muted="muted"
       controlslist="nofullscreen nodownload noplaybackrate noremoteplayback"
       disablepictureinpicture
       disableremoteplayback
       playsinline
-      preload="metadata"
+      preload="none"
       :loop="loop"
       @play="onPlay"
       @pause="onPause"
@@ -97,9 +98,15 @@ export default {
     loop() {
       return videoLoop.value
     },
+    src() {
+      return this.post.thumbnail ? this.post.video : `${this.post.video}#t=0.001`
+    },
   },
   created() {
     this.controlsTimer = useTimeoutFn(this.hideControls, HIDE_CONTROLS_MS, { immediate: false })
+  },
+  deactivated() {
+    this.requested = false
   },
   beforeUnmount() {
     this.controlsTimer.stop()
