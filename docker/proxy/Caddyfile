@@ -13,7 +13,7 @@
 
 	@backend path /api/* /django-admin/* /static/*
 	handle @backend {
-		encode gzip
+		encode zstd gzip
 		reverse_proxy {
 			dynamic a backend 8000 {
 				refresh 5s
@@ -26,7 +26,12 @@
 	}
 
 	handle {
-		encode gzip
+		encode zstd gzip
+		@assets {
+			path /assets/*
+			file
+		}
+		header @assets Cache-Control "public, max-age=31536000, immutable"
 		map {header.X-Swissfy-App} {app_root} {
 			docs /srv/docs
 			default /srv/swissfy
