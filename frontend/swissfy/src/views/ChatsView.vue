@@ -105,6 +105,7 @@ import MessageStatus from '@/components/common/MessageStatus.vue'
 import SwipeRow from '@/components/common/SwipeRow.vue'
 import UserRow from '@/components/common/UserRow.vue'
 import { useClock } from '@/composables/clock.js'
+import { useCoalescedRun } from '@/composables/coalescedRun.js'
 import { t } from '@/i18n.js'
 import { conversationOf, decryptMessage } from '@/lib/chatCrypto.js'
 import { localKeys } from '@/lib/chatKeys.js'
@@ -139,6 +140,7 @@ export default {
   data() {
     return {
       clock: useClock(),
+      reload: useCoalescedRun(() => this.load()),
       requests: [],
       conversations: null,
       previews: {},
@@ -180,13 +182,13 @@ export default {
   },
   watch: {
     'eventsStore.chat'() {
-      if (this.keys) this.load()
+      if (this.keys) this.reload.run()
     },
   },
   async created() {
     this.decrypted = {}
     this.keys = await localKeys(this.authStore.user.id)
-    await this.load()
+    await this.reload.run()
   },
   methods: {
     formatRelativeTime,

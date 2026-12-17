@@ -1,6 +1,10 @@
 <template>
   <BasePage :active-navigation="$route.meta.activeNavigation">
-    <RouterView v-if="authStore.ready" />
+    <RouterView v-if="authStore.ready" v-slot="{ Component }">
+      <KeepAlive :include="['HomeView', 'ReelsView']">
+        <component :is="Component" />
+      </KeepAlive>
+    </RouterView>
   </BasePage>
 </template>
 

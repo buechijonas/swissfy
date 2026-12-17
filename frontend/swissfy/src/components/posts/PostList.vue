@@ -40,7 +40,7 @@
       <div v-for="n in 3" :key="n" class="skeleton" :class="grid ? 'aspect-square' : 'h-48'"></div>
     </div>
 
-    <div v-intersect="feed.onSentinel" class="h-px"></div>
+    <div v-intersect="feed.onSentinel" class="pointer-events-none -mt-[200dvh] h-[200dvh]"></div>
   </div>
 </template>
 

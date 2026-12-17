@@ -47,7 +47,7 @@ export const useAuthStore = defineStore('auth', () => {
     try {
       const token = persistentLogin.value ? await readDeviceToken() : null
       user.value = (await loadMe()) ?? (token ? await restoreSession(token) : null)
-      if (user.value && persistentLogin.value) await syncDeviceToken(token).catch(() => {})
+      if (user.value && persistentLogin.value) syncDeviceToken(token).catch(() => {})
     } finally {
       ready.value = true
     }
