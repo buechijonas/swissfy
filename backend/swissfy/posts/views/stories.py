@@ -26,7 +26,9 @@ class StoryViewSet(BaseViewSet, CreateModelMixin):
     permission_action_classes = {"create": [IsAuthenticated, IsNotSuspended]}
 
     def get_queryset(self):
-        return Story.objects.apply_acl(self.request.user).with_details(self.request.user)
+        user = self.request.user
+        stories = Story.objects.apply_acl(user)
+        return stories if self.action == "image" else stories.with_details(user)
 
     def destroy(self, request, uuid):
         get_object_or_404(Story, uuid=uuid, author=request.user).delete()
