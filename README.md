@@ -474,7 +474,7 @@ govex already ships with a dev OIDC client for swissfy
 (`swissfy-dev` / `swissfy-dev-secret`), so no setup is needed on that side.
 
 Start govex first. The first start takes a few minutes, until
-http://localhost:5174 shows the login page:
+http://localhost:7111 shows the login page:
 
 ```sh
 cd ~/projects/govex && docker compose up -d
@@ -498,19 +498,20 @@ cd ~/projects/swissfy && docker compose up --build
 
 | Service         | URL                                 | Login               |
 | --------------- | ----------------------------------- | ------------------- |
-| swissfy         | http://localhost:5175               | via govex           |
-| docs            | http://localhost:5176               | public              |
-| API             | http://localhost:8001/api/          | –                   |
-| Django admin    | http://localhost:8001/django-admin/ | `admin` / `admin`   |
-| govex           | http://localhost:5174               | –                   |
-| authentik admin | http://localhost:9000/if/admin/     | `akadmin` / `admin` |
-| Mailpit         | http://localhost:8025               | –                   |
+| swissfy         | http://localhost:7131               | via govex           |
+| docs            | http://localhost:7132               | public              |
+| API             | http://localhost:7130/api/          | –                   |
+| Django admin    | http://localhost:7130/django-admin/ | `admin` / `admin`   |
+| govex           | http://localhost:7111               | –                   |
+| authentik admin | http://localhost:7110/if/admin/     | `akadmin` / `admin` |
+| Mailpit         | http://localhost:7119               | –                   |
 
-The ports do not collide with wintersehn (5173/8000), so all three stacks can
-run at once. The source code is mounted into the containers. Only changes to
-`requirements.txt`, `package.json` or a Dockerfile need `--build`.
+Every stack owns a block of ten ports (govex 7110, wintersehn 7120, swissfy
+7130), so all three can run at once. The source code is mounted into the
+containers. Only changes to `requirements.txt`, `package.json` or a Dockerfile
+need `--build`.
 
-To log in, open http://localhost:5175 and register in govex. Verification
+To log in, open http://localhost:7131 and register in govex. Verification
 emails end up in Mailpit. To make your account an admin, give it the `Admin`
 group in the Django admin, or link it to an existing swissfy user:
 
@@ -637,9 +638,9 @@ and the old one keeps running.
 ## Troubleshooting
 
 **Login fails or hangs.** govex is not up yet. The backend reaches authentik
-through `host.docker.internal:9000`, so port 9000 has to be free.
+through `host.docker.internal:7110`, so port 7110 has to be free.
 
-**Port already in use.** 5174, 5175, 5176, 8001 or 9000 is taken by another
+**Port already in use.** 7130, 7131, 7132, 7111 or 7110 is taken by another
 stack. Stop it or change the port in `compose.yml`.
 
 **A package is missing after `npm install`.** The `node_modules` volume is
