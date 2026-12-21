@@ -281,6 +281,17 @@ class Message(BaseModel):
 
     class Meta:
         ordering = ["id"]
+        indexes = [
+            models.Index(fields=["sender", "recipient", "id"], name="message_conversation"),
+            models.Index(
+                fields=["recipient"],
+                condition=Q(delivered_at__isnull=True),
+                name="message_undelivered",
+            ),
+            models.Index(
+                fields=["recipient"], condition=Q(seen_at__isnull=True), name="message_unseen"
+            ),
+        ]
 
     def __str__(self):
         return f"Message({self.sender} -> {self.recipient}, {self.pk})"

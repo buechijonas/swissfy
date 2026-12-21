@@ -9,7 +9,7 @@
       class="flex max-h-[calc(100dvh-var(--mobile-chrome-height))] flex-col overflow-y-auto px-6 pb-8 max-sm:pb-0 lg:max-h-none lg:flex-1 lg:overflow-y-visible"
     >
       <div class="mx-auto w-full max-w-150 pt-4 max-sm:pt-0">
-        <PostList :url="feedUrl" edge-to-edge :empty-text="$t('home.empty')" />
+        <PostList :key="feedKey" :url="feedUrl" edge-to-edge :empty-text="$t('home.empty')" />
       </div>
     </div>
     <CreateDialog ref="composer" />
@@ -46,8 +46,14 @@ import { useAuthStore } from '@/stores/auth.js'
 export default {
   name: 'HomeView',
   components: { AddButton, BaseBreadcrumbs, BaseFooter, CreateDialog, PostList },
+  beforeRouteEnter(to, from, next) {
+    next((view) => {
+      if (from.name === 'upload') view.feedKey += 1
+    })
+  },
   data() {
     return {
+      feedKey: 0,
       feedUrl: postsApi.feedUrl(),
       globalUrl: postsApi.globalUrl(),
     }

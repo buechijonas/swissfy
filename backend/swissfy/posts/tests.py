@@ -825,6 +825,14 @@ class StoryTests(TestCase):
         image = self.client.get(first["image"])
         self.assertEqual(image["Content-Type"], "image/webp")
 
+    def test_image_loads_only_the_story(self):
+        story = self.create().json()
+        for _ in range(3):
+            self.create()
+        self.client.force_login(self.jonas)
+        with self.assertNumQueries(4):
+            self.assertEqual(self.client.get(story["image"]).status_code, 200)
+
     def test_story_expires_after_a_day(self):
         story = self.create().json()
         Story.objects.update(created_at=timezone.now() - timedelta(hours=25))

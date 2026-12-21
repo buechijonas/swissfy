@@ -407,12 +407,11 @@ class Comment(HideableModel):
 
     @property
     def ancestor_ids(self):
-        parents = dict(Comment.objects.filter(post=self.post_id, pk__lt=self.pk).parent_ids())
         ids = []
         parent_id = self.parent_id
         while parent_id:
             ids.insert(0, parent_id)
-            parent_id = parents.get(parent_id)
+            parent_id = Comment.objects.values_list("parent_id", flat=True).get(pk=parent_id)
         return ids
 
     @staticmethod
