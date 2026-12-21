@@ -21,11 +21,11 @@ if not SECRET_KEY:
 ALLOWED_HOSTS = os.getenv("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1,backend").split(",")
 
 CSRF_TRUSTED_ORIGINS = os.getenv(
-    "DJANGO_CSRF_TRUSTED_ORIGINS", "http://localhost:5175,http://127.0.0.1:5175"
+    "DJANGO_CSRF_TRUSTED_ORIGINS", "http://localhost:7131,http://127.0.0.1:7131"
 ).split(",")
 
-FRONTEND_URL = os.getenv("FRONTEND_URL", "http://localhost:5175")
-DOCS_URL = os.getenv("DOCS_URL", "http://localhost:5176")
+FRONTEND_URL = os.getenv("FRONTEND_URL", "http://localhost:7131")
+DOCS_URL = os.getenv("DOCS_URL", "http://localhost:7132")
 
 GOVEX_PUBLIC_URL = os.getenv("GOVEX_PUBLIC_URL")
 GOVEX_ACCOUNT_URL = os.getenv("GOVEX_ACCOUNT_URL")
