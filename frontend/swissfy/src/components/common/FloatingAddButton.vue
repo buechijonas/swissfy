@@ -2,6 +2,7 @@
   <Transition name="liquid">
     <BaseButton
       v-if="action"
+      v-snow:fab.drop
       variant="primary"
       shape="circle"
       :title="action.label"
@@ -18,11 +19,13 @@
 <script>
 import AppIcon from '@core/components/AppIcon.vue'
 import BaseButton from '@core/components/BaseButton.vue'
+import snow from '@/directives/snow.js'
 import { useAddButtonStore } from '@/stores/addButton.js'
 
 export default {
   name: 'FloatingAddButton',
   components: { AppIcon, BaseButton },
+  directives: { snow },
   computed: {
     action() {
       return useAddButtonStore().action

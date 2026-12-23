@@ -12,6 +12,7 @@
       </div>
     </div>
     <FloatingAddButton />
+    <SnowFall />
   </div>
 </template>
 
@@ -19,10 +20,11 @@
 import BaseHeader from '@/components/common/BaseHeader.vue'
 import BaseNavigation from '@/components/common/BaseNavigation.vue'
 import FloatingAddButton from '@/components/common/FloatingAddButton.vue'
+import SnowFall from '@/components/layout/SnowFall.vue'
 
 export default {
   name: 'BasePage',
-  components: { BaseNavigation, BaseHeader, FloatingAddButton },
+  components: { BaseNavigation, BaseHeader, FloatingAddButton, SnowFall },
   props: {
     activeNavigation: {
       type: String,
