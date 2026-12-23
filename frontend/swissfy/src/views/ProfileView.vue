@@ -1,7 +1,7 @@
 <template>
   <BaseBreadcrumbs :items="breadcrumbs">
     <template v-if="ownProfile" #actions>
-      <AddButton :label="$t('profile.post')" :loading="loading" @click="$refs.composer.open()" />
+      <AddButton :label="$t('profile.post')" @click="$refs.composer.open()" />
     </template>
   </BaseBreadcrumbs>
   <div
@@ -54,7 +54,7 @@
       </template>
     </div>
   </div>
-  <CreateDialog v-if="profile?.is_self" ref="composer" />
+  <CreateDialog v-if="ownProfile" ref="composer" />
   <StoryViewer
     v-if="profile"
     ref="storyViewer"
