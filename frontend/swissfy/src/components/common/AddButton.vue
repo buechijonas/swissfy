@@ -39,16 +39,30 @@ export default {
   watch: {
     config: {
       immediate: true,
-      handler(config) {
-        useAddButtonStore().show(this.owner, config)
+      handler() {
+        if (this.active) this.showAction()
       },
     },
   },
   beforeCreate() {
     this.owner = Symbol('AddButton')
+    this.active = true
+  },
+  activated() {
+    this.active = true
+    this.showAction()
+  },
+  deactivated() {
+    this.active = false
+    useAddButtonStore().hide(this.owner)
   },
   beforeUnmount() {
     useAddButtonStore().hide(this.owner)
+  },
+  methods: {
+    showAction() {
+      useAddButtonStore().show(this.owner, this.config)
+    },
   },
 }
 </script>
