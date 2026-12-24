@@ -73,18 +73,27 @@ export default {
   },
   created() {
     this.debouncedSearch = debounce(this.search, DEBOUNCE_MS)
-    useAddButtonStore().show(this.owner, {
-      label: t('search.search'),
-      icon: 'search',
-      loading: false,
-      onClick: () => this.openDialog(),
-    })
+    this.showAction()
+  },
+  activated() {
+    this.showAction()
+  },
+  deactivated() {
+    useAddButtonStore().hide(this.owner)
   },
   beforeUnmount() {
     this.debouncedSearch.cancel()
     useAddButtonStore().hide(this.owner)
   },
   methods: {
+    showAction() {
+      useAddButtonStore().show(this.owner, {
+        label: t('search.search'),
+        icon: 'search',
+        loading: false,
+        onClick: () => this.openDialog(),
+      })
+    },
     search(term) {
       this.$router.replace({ query: term.trim() ? { q: term.trim() } : {} })
     },

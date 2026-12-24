@@ -37,4 +37,38 @@ describe('AddButton', () => {
     await flushPromises()
     expect(floating.find('button').exists()).toBe(false)
   })
+
+  it('hides a kept-alive page action while away and restores it on return', async () => {
+    const Home = {
+      name: 'Home',
+      components: { AddButton },
+      template: '<AddButton label="Posten" />',
+    }
+    const Empty = { name: 'Empty', template: '<p />' }
+    const Album = {
+      name: 'Album',
+      components: { AddButton },
+      template: '<AddButton label="Zur Timeline" />',
+    }
+    const floating = mount(FloatingAddButton)
+    const app = mount({
+      components: { Home, Empty, Album },
+      data: () => ({ page: 'Home' }),
+      template: '<KeepAlive include="Home"><component :is="page" /></KeepAlive>',
+    })
+    const title = async () => {
+      await flushPromises()
+      return floating.find('button').exists() ? floating.find('button').attributes('title') : null
+    }
+
+    expect(await title()).toBe('Posten')
+    app.vm.page = 'Empty'
+    expect(await title()).toBe(null)
+    app.vm.page = 'Home'
+    expect(await title()).toBe('Posten')
+    app.vm.page = 'Album'
+    expect(await title()).toBe('Zur Timeline')
+    app.vm.page = 'Home'
+    expect(await title()).toBe('Posten')
+  })
 })

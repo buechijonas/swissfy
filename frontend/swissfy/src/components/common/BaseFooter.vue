@@ -1,6 +1,6 @@
 <template>
   <footer
-    class="app-footer sticky bottom-0 mt-auto h-(--footer-height) w-full shrink-0 border-t border-solid pb-[env(safe-area-inset-bottom)] lg:hidden"
+    class="app-footer sticky bottom-0 mt-auto h-(--footer-height) w-full shrink-0 border-t border-solid lg:hidden"
     :class="
       dark ? 'app-footer-dark border-white/15 bg-black text-white' : 'border-app-border bg-base-100'
     "
@@ -16,7 +16,8 @@
       <nav
         v-bounds="storeBar"
         v-pointer-drag="nav.handlers"
-        class="app-footer-bar relative flex h-full items-center justify-evenly"
+        v-snow:footer
+        class="app-footer-bar relative flex h-full items-center justify-evenly pb-[env(safe-area-inset-bottom)]"
         :class="{ 'is-dragging': nav.dragging }"
         @dragstart.prevent
       >
@@ -74,6 +75,7 @@ import UserAvatar from '@/components/common/UserAvatar.vue'
 import { isListed, isLocked, navigationItems } from '@/data/navigation.js'
 import bounds from '@/directives/bounds.js'
 import pointerDrag from '@/directives/pointerDrag.js'
+import snow from '@/directives/snow.js'
 import wobble from '@/directives/wobble.js'
 import { avatarSrc } from '@/lib/avatar.js'
 import { useAuthStore } from '@/stores/auth.js'
@@ -81,7 +83,7 @@ import { useAuthStore } from '@/stores/auth.js'
 export default {
   name: 'BaseFooter',
   components: { RouterLink, AppIcon, BubbleNavigation, UserAvatar },
-  directives: { bounds, pointerDrag, wobble },
+  directives: { bounds, pointerDrag, snow, wobble },
   props: {
     dark: { type: Boolean, default: false },
   },
