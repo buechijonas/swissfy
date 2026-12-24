@@ -1,0 +1,85 @@
+name: Pillow advisory
+
+on:
+  schedule:
+    - cron: '0 6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lift:
+    name: Lift the Pillow advisory exception
+    runs-on: ubuntu-latest
+
+    env:
+      ADVISORY: GHSA-rr9w-vmjp-9cg9
+      BRANCH: jbu/pillow-advisory
+      GH_TOKEN: ${{ secrets.ADVISORY_TOKEN }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Look for a fixed Pillow release
+        id: fix
+        run: |
+          fixed=$(curl -fsS "https://api.osv.dev/v1/vulns/$ADVISORY" | jq -r '[.affected[].ranges[].events[].fixed // empty] | first // empty')
+          echo "version=$fixed" >> "$GITHUB_OUTPUT"
+
+      - name: Open a pull request that bumps Pillow and removes this workflow
+        if: steps.fix.outputs.version != ''
+        run: |
+          if gh api "repos/$GITHUB_REPOSITORY/branches/$BRANCH" > /dev/null 2>&1; then
+            exit 0
+          fi
+          version=$(curl -fsS https://pypi.org/pypi/pillow/json | jq -r .info.version)
+          sed -i "s/^Pillow==.*/Pillow==$version/" backend/requirements.txt
+          sed -i "s/ --ignore-vuln $ADVISORY//" .github/workflows/ci.yml
+          gh api "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/heads/$BRANCH" -f sha="$GITHUB_SHA" > /dev/null
+          jq -n \
+            --arg repo "$GITHUB_REPOSITORY" \
+            --arg branch "$BRANCH" \
+            --arg head "$GITHUB_SHA" \
+            --arg version "$version" \
+            --arg requirements "$(base64 -w0 backend/requirements.txt)" \
+            --arg ci "$(base64 -w0 .github/workflows/ci.yml)" \
+            '{
+              query: "mutation($input: CreateCommitOnBranchInput!) { createCommitOnBranch(input: $input) { commit { oid } } }",
+              variables: {
+                input: {
+                  branch: {
+                    repositoryNameWithOwner: $repo,
+                    branchName: $branch
+                  },
+                  expectedHeadOid: $head,
+                  message: {
+                    headline: ("fix(deps): bump Pillow to " + $version + " for the ImageMath fix"),
+                    body: "Pillow has released a fix for the ImageMath advisory, so the pip-audit exception and the workflow that watched for the fix are no longer needed."
+                  },
+                  fileChanges: {
+                    additions: [
+                      {
+                        path: "backend/requirements.txt",
+                        contents: $requirements
+                      },
+                      {
+                        path: ".github/workflows/ci.yml",
+                        contents: $ci
+                      }
+                    ],
+                    deletions: [
+                      {
+                        path: ".github/workflows/pillow-advisory.yml"
+                      }
+                    ]
+                  }
+                }
+              }
+            }' | gh api graphql --input - > /dev/null
+          gh pr create \
+            --repo "$GITHUB_REPOSITORY" \
+            --base master \
+            --head "$BRANCH" \
+            --title "Update Pillow now that the ImageMath fix is out" \
+            --body "Pillow $version fixes the ImageMath advisory $ADVISORY, so the security scan no longer needs to skip it. This bumps Pillow, removes the pip-audit exception and deletes the workflow that was waiting for the fix."
